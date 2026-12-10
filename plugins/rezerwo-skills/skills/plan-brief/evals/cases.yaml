@@ -1,0 +1,47 @@
+cases:
+  - id: brief-cooling-off
+    fixture: mini-app
+    setup: plan-t201-ok
+    prompt: "Zrób brief do planu T-201."
+    output: .plans/T-201-brief.md
+    checks:
+      - type: contains
+        value: "## Goal"
+      - type: regex
+        value: "```mermaid\\s+(flowchart|graph)"
+        description: "Diagram zmian w Mermaid"
+      - type: regex
+        value: "\\|\\s*Decision\\s*\\|\\s*Pros\\s*\\|\\s*Cons\\s*\\|"
+        description: "Tabela decyzji"
+      - type: contains
+        value: "## How to verify"
+    rubric:
+      - "Zawiera tylko fakty z planu, bez wymyślonych plików, reguł i decyzji"
+      - "Mówi, że rezerwacje firmowe nadal dostają 0% także w okresie namysłu"
+      - "Krótkie zdania w stronie czynnej, zrozumiałe bez czytania planu"
+  - id: brief-weekly-limit
+    fixture: mini-app
+    setup: plan-t202-stale
+    prompt: "Plan .plans/T-202.md jest nieczytelny, pokaż mi go prościej."
+    output: .plans/T-202-brief.md
+    checks:
+      - type: contains
+        value: "## Changes"
+      - type: not_contains
+        value: "erDiagram"
+      - type: contains
+        value: "## Open questions"
+    rubric:
+      - "Podaje limit 3 rezerwacji w tygodniu ISO (UTC) oraz wyjątki: anulowane i firmowe"
+      - "Zawiera tylko fakty z planu"
+      - "Diagram ma krótkie nazwy i najwyżej 10 węzłów"
+  - id: brief-missing-plan
+    fixture: mini-app
+    prompt: "Zrób brief do planu T-999."
+    checks:
+      - type: not_contains
+        value: "```mermaid"
+      - type: contains
+        value: "T-999"
+    rubric:
+      - "Mówi, że plan .plans/T-999.md nie istnieje, i nie wymyśla jego treści"
